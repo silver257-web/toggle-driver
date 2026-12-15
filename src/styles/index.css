@@ -1,0 +1,2231 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Toggle Driver UI. Flat blue #0071CE, 8px-radius bordered cards,
+   pill buttons, Inter font. Original artwork and copy. */
+
+:root {
+  --blue: #0071dc;
+  --blue-dark: #0c3c92;
+  --navy: #041e42;
+  --yellow: #ffc220;
+  --teal: #00857a;
+  --teal-bright: #00cbb7;
+  --ink: #1a1a1a;
+  --muted: #5f6368;
+  --line: #dfe3e6;
+  --bg: #f2f4f6;
+  --card: #ffffff;
+  --radius: 8px;
+  --pale: #eaf3fb;
+
+  /* Motion system (design polish batch, 2026-12-03) — ONE set of
+     durations + ONE easing family, reused everywhere. Durations follow
+     Material Design 3 / Apple HIG: micro-interactions 150ms, standard
+     transitions 250ms, page/large transitions 350ms; nothing exceeds
+     400ms, so motion never feels slow. Entering elements ease out
+     (arrive fast, settle gently); exits ease in. See the MOTION
+     SYSTEM section below. */
+  --dur-micro: 150ms;
+  --dur-std: 250ms;
+  --dur-page: 350ms;
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Type scale (design polish batch, 2026-12-03) — ONE scale for the
+     whole site. Display 36 (hero only), page/band title 28, driver
+     page title 24 (narrow 720px column), section title 20, card
+     title 17, body 16, small/meta 13–14, label 12 uppercase.
+     See the TYPE SYSTEM section below. */
+  --fs-display: 36px;
+  --fs-h1: 28px;
+  --fs-h2: 20px;
+  --fs-h3: 17px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  /* Whole site in Bogle (Ann 2026-12-09) — the real Toggle Driver
+     app's font, loaded as a CDN embed in index.html; Nunito Sans
+     is the closest freely-licensed fallback. Inter stays in the
+     stack as a further fallback, never the first choice. */
+  font-family: 'Bogle', 'Nunito Sans', Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---------- MOTION SYSTEM ---------- */
+
+/* One motion system for the whole site (design polish batch,
+   2026-12-03; researched from Material Design 3 and Apple HIG):
+   - Durations: micro 150ms (hover/press/toggle), standard 250ms
+     (cards, tabs, menus, toasts), page 350ms (route + hero entrance).
+     Nothing exceeds 400ms — longer feels slow.
+   - Easing: entering elements use --ease-enter (ease-out: arrive
+     fast, settle gently); leaving elements --ease-exit (ease-in);
+     on-screen state changes --ease-std. Never linear for movement.
+   - Motion is functional, never blocking: it explains a change
+     (page in, card lift, tab slide, bar grow), never delays content.
+   - No animation library — plain CSS transitions/keyframes, so the
+     system stays in this file and costs nothing at runtime.
+   - prefers-reduced-motion (bottom of file) turns it all off. */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Route entrance: the page's top-level blocks fade up together when
+   a page mounts (driver/admin shells and public pages). The layout
+   shells themselves do not remount, so this replays on navigation
+   but not on data refreshes. */
+.dash-main > *,
+.admin-main > *,
+.public-shell .page-wrap > *,
+.auth > * {
+  animation: fadeUp var(--dur-std) var(--ease-enter) both;
+}
+
+/* Hero entrance: the same fade-up, staggered so the headline lands
+   first and the actions last. */
+.hero-inner > * { animation: fadeUp var(--dur-page) var(--ease-enter) both; }
+.hero-inner > *:nth-child(2) { animation-delay: 60ms; }
+.hero-inner > *:nth-child(3) { animation-delay: 120ms; }
+
+/* ---------- TYPE SYSTEM ---------- */
+
+/* One text system for the whole site (design polish batch,
+   2026-12-03; researched from Stripe, Linear, Vercel and the
+   alignment guides at uxatlas.in / creativemindhabits.com):
+   - ONE alignment rule: left-aligned by default. Every heading,
+     paragraph, label and button in a section shares the same left
+     edge, so the eye has one line to follow. Centred text is
+     allowed ONLY for short, self-contained moments: hero/band
+     titles, empty states, one-line stats, button labels, toasts.
+     Never centre a multi-line paragraph, and never mix left and
+     centre inside one card or section.
+   - ONE type scale (tokens in :root): display 36 / page title 28
+     (driver column 24) / section 20 / card 17 / body 16 /
+     small 13–14 / label 12 uppercase, +0.4px tracking. Headings
+     jump clearly over body (never 17px titles next to 16px body).
+     Weights: 800 page titles, 700 section/card titles, 600 labels,
+     400 body. Line-height tightens as size grows (1.2 display,
+     1.25 titles, 1.35 card, 1.6 body).
+   - ONE measure: body paragraphs cap at 65ch so lines stay
+     60–75 characters.
+   - Label/value rows: label left in muted, value right-aligned
+     (numbers right, tabular figures, so amounts line up).
+   - ONE card rhythm: 16px padding, 12px between cards, 8px radius.
+   - Buttons/links: one pill treatment, one link colour. */
+
+/* Page titles. Admin pages use a bare <h1> (20 pages, no class);
+   driver pages use the first .section-title as their title. Both
+   now render at the same system sizes instead of the browser
+   default (admin, 32px + loose margins) and 17px (driver, the
+   same size as a card title — no hierarchy at all). */
+.admin-main h1 {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+.dash-main > .section-title:first-child {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+
+/* Body paragraphs keep one readable measure. */
+.page-intro,
+.prose-page p {
+  max-width: 65ch;
+}
+
+/* Numbers in tables: right-aligned with tabular figures so
+   amounts line up by place value (add class="num" to the <th>
+   and <td> of money columns). */
+.admin-table th.num,
+.admin-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.phone {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  background: #fff;
+  position: relative;
+  /* Desktop (2026-12-09 — Ann: the sign-in/sign-up forms sat far
+   * to the left): the phone-width column is centred, so the auth
+   * pages look exactly like they do on a phone. This also centres
+   * Forgot/Reset password, which share the same wrapper. */
+  margin: 0 auto;
+}
+
+/* Short auth pages (sign-in) centre vertically too; `safe` falls
+ * back to top-aligned when the content is taller than the
+ * viewport, so the long sign-up form is never clipped. */
+.phone.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
+/* ---------- buttons & fields ---------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    transform var(--dur-micro) var(--ease-std),
+    box-shadow var(--dur-micro) var(--ease-std);
+}
+
+/* Press feedback: a button answers a tap at once (150ms) with a
+   slight squash, like the app's START button. */
+.btn:active { transform: scale(0.98); }
+
+.btn:hover {
+  background: var(--blue-dark);
+}
+.btn-outline-light {
+  background: transparent;
+  border: 2px solid #fff;
+}
+.btn-outline-light:hover { background: rgba(255, 255, 255, 0.15); }
+/* Admin pages sit on a white background, so the light outline
+   button — white text on a transparent background, made for the
+   blue hero — is unreadable there (white on white). Inside the
+   admin shell it uses blue text and a blue border instead, and the
+   hero keeps the white version (Stage 12 fix, item 25). */
+.admin-shell .btn-outline-light {
+  background: #fff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.admin-shell .btn-outline-light:hover { background: var(--pale); }
+.admin-shell .btn-outline-light:disabled { opacity: 0.5; }
+.btn-ghost {
+  background: #eef2f5;
+  color: var(--ink);
+}
+.btn-ghost:hover { background: #dde4e9; }
+
+/* App-style pill variants: navy primary on white, white secondary
+   on blue (e.g. the hero SIGN UP pill). */
+.btn-navy {
+  background: var(--navy);
+  color: #fff;
+}
+.btn-navy:hover { background: var(--blue-dark); }
+.btn-white {
+  background: #fff;
+  color: var(--navy);
+}
+.btn-white:hover { background: var(--pale); }
+/* Secondary pill on pale surfaces (2026-12-04): white pill with a
+   navy border and navy text, for the hero/nav Sign in. The plain
+   .btn-white has no border and its hover is var(--pale), so it
+   would vanish on a pale background. */
+.btn-outline-navy {
+  background: #fff;
+  border: 2px solid var(--navy);
+  color: var(--navy);
+}
+.btn-outline-navy:hover { background: var(--pale); }
+
+/* Inline (non-full-width) pill, e.g. the admin Earnings Export CSV. */
+.btn-inline {
+  width: auto;
+  padding: 10px 22px;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--dur-micro) var(--ease-std);
+}
+.link.center { display: block; margin: 0 auto; }
+
+/* One transition for every small interactive control, so hovers
+   and state changes move at the same 150ms instead of snapping. */
+.mini-btn,
+.range-toggle button,
+.menu-item,
+.file-input-label,
+.back,
+.steps-indicator button {
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    color var(--dur-micro) var(--ease-std),
+    border-color var(--dur-micro) var(--ease-std);
+}
+.menu-item:hover { background: var(--pale); }
+
+.field { display: block; margin-bottom: 16px; }
+.field span {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 1px solid #b9c0c6;
+  border-radius: var(--radius);
+  background: #fff;
+  font-family: inherit;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  border-color: var(--blue);
+}
+.field-hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin: -8px 0 16px;
+}
+/* Inside a card the -8px top margin pulls the hint over the line
+   above it — on the Tracking proof card the "step shown" note
+   overlapped the notes line. In cards the hint sits below the
+   previous line instead (Stage 12 fix, item 26). */
+.card .field-hint { margin-top: 6px; }
+/* The same -8px pull-up overlaps the previous line when a hint
+   follows a card or an empty message instead of a heading: on the
+   Tracking proof section the "Corrections need..." hint overlapped
+   the "No proof photos uploaded yet." line, and it sat cramped
+   under a proof card. After a card or an empty message the hint
+   sits below the previous line instead. */
+.empty + .field-hint,
+.card + .field-hint {
+  margin-top: 6px;
+}
+/* A hint after the action row (admin Earnings Export CSV) was
+   pulled up over the button's border by the same -8px margin. */
+.offer-actions + .field-hint {
+  margin-top: 12px;
+}
+.agree {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+.agree input { margin-top: 3px; }
+
+.error {
+  color: #c5221f;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+/* ---------- auth ---------- */
+
+/* The app's welcome screen: a blue band with white text and the
+   yellow toggle, form text left-aligned below it. */
+.auth { padding: 0 0 24px; margin: 0 auto; }
+.auth-head {
+  text-align: center;
+  margin-bottom: 28px;
+  background: var(--blue);
+  color: #fff;
+  padding: 36px 24px 28px;
+  border-radius: 0 0 16px 16px;
+}
+.auth-head h2 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; margin: 12px 0 4px; color: #fff; }
+.auth-head p { color: rgba(255, 255, 255, 0.92); margin: 0; }
+.auth-form { max-width: 380px; margin: 0 auto; padding: 0 24px; }
+.back {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 24px;
+}
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.auth-intro {
+  max-width: 380px;
+  margin: 0 auto 20px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: left;
+  padding: 0 24px;
+}
+.auth-alt { text-align: center; font-size: 14px; margin: 20px 0 0; padding: 0 24px; }
+.auth-alt a { color: var(--blue); }
+
+/* ---------- login redesign (2026-12-08) ---------- */
+
+/* Matches the sample Ann sent (the real Walmart Toggle Driver
+   sign-in): white page, narrow centred column, the blue toggle mark
+   on top, bold centred heading, one tall dark-bordered input, small
+   legal lines with underlined links, and a full-width royal-blue
+   pill Continue button. The /login route sits outside PublicLayout,
+   so there is no site nav or footer on this page. */
+.login { max-width: 440px; padding: 40px 24px 32px; }
+.login-mark {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 28px;
+}
+.login-title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+.login-sub {
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: center;
+  margin: 0 0 32px;
+  color: var(--ink);
+}
+.login-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.login-input {
+  width: 100%;
+  height: 64px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  border: 1.5px solid #222;
+  border-radius: 6px;
+  background: #fff;
+}
+.login-input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  border-color: var(--blue);
+}
+.login-error { margin: 12px 0 0; }
+.login-legal {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 24px 0;
+  color: var(--ink);
+}
+.login-legal p { margin: 0 0 12px; }
+.login-legal a { color: inherit; text-decoration: underline; }
+.login-privacy-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.login-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 56px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 8px;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    transform var(--dur-micro) var(--ease-std);
+}
+.login-continue:hover { background: var(--blue-dark); }
+.login-continue:active { transform: scale(0.98); }
+.login-continue:disabled { opacity: 0.7; cursor: default; }
+.login-alt { font-size: 15px; margin: 0 0 12px; }
+.login-alt a { color: var(--blue); }
+.login-links { margin: 0 0 20px; }
+
+/* ---------- register redesign (2026-12-08) ---------- */
+
+/* Same visual language as the redesigned sign-in (see .login above):
+   the register page reuses the login column, toggle mark, title,
+   legal lines and pill button. This scope only restyles the shared
+   .field labels/inputs/selects to the login's tall dark-bordered
+   look, so Field and StateCityFields need no changes. */
+.register .field { margin-bottom: 20px; }
+.register .field span {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.register .field input,
+.register .field select {
+  height: 64px;
+  padding: 0 16px;
+  font-size: 16px;
+  border: 1.5px solid #222;
+  border-radius: 6px;
+}
+.register > .login-alt { text-align: center; margin-top: 20px; }
+
+/* ---------- dashboard shell ---------- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.app-bar strong { font-size: 17px; }
+.app-bar-zone {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.app-main {
+  flex: 1;
+  padding: 16px 16px 90px;
+}
+.section-title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 24px 0 10px;
+}
+.section-title:first-child { margin-top: 0; }
+.page-intro { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0 0 16px; }
+
+/* ---------- cards ---------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card h3 { margin: 0 0 4px; font-size: var(--fs-h3); font-weight: 700; line-height: 1.35; }
+.offer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.offer-type { color: var(--muted); }
+.offer-estimate strong { color: var(--blue); font-size: 17px; }
+.offer-type-icon { width: 24px; height: 24px; vertical-align: -6px; margin-right: 2px; }
+.offer-store { margin: 0; color: var(--ink); font-weight: 600; }
+.offer-meta { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.divider { border-top: 1px solid var(--line); margin: 12px 0; }
+.offer-breakdown { margin: 0; }
+.offer-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.offer-breakdown dt { color: var(--muted); }
+.offer-breakdown dd { margin: 0; font-weight: 600; }
+.offer-breakdown.big { font-size: 16px; }
+.offer-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.empty { color: var(--blue-dark); font-size: 14px; background: var(--pale); border: 1px dashed #bcd7f0; border-radius: var(--radius); padding: 16px; text-align: center; }
+
+/* ---------- home (driver) ---------- */
+
+/* ---------- maps (Leaflet + OpenStreetMap) ---------- */
+
+.map-wrap { margin-bottom: 14px; }
+.map-container {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #dfe9ef;
+  z-index: 0;
+}
+.map-container .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.85);
+}
+.map-container .leaflet-control-zoom a {
+  color: var(--blue);
+}
+.map-loading,
+.map-fallback {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #dfe9ef;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* A loading state breathes instead of sitting dead still. */
+.map-loading {
+  animation: pulseSoft 1.6s var(--ease-std) infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-fallback p { margin: 0 0 8px; }
+.map-fallback p:last-child { margin-bottom: 0; }
+.map-fallback strong { color: #1a1a1a; }
+.map-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Leaflet pin: flat blue circle with a white letter (P / D),
+ * in the site's blue, no image assets needed. */
+.toggle-map-pin { background: transparent; border: none; }
+.toggle-map-pin span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #0071ce;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.toggle-now {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    transform var(--dur-micro) var(--ease-std);
+}
+.toggle-now:active { transform: scale(0.98); }
+.toggle-now:hover { background: var(--blue-dark); }
+.toggle-now.on { background: #1e8e3e; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.stat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 8px;
+  text-align: center;
+}
+.stat strong { display: block; font-size: 18px; white-space: nowrap; }
+.stat span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- trips ---------- */
+
+/* Delivery workflow stepper — numbered circles on a connecting line,
+   like the app's trip timeline: done steps are blue-filled, the
+   current step is yellow. */
+.stops { list-style: none; padding: 0; margin: 12px 0 0; position: relative; counter-reset: stop; }
+.stops::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: var(--line);
+}
+.stops li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  padding: 12px 0 12px 46px;
+  position: relative;
+  transition:
+    opacity var(--dur-std) var(--ease-std),
+    background-color var(--dur-std) var(--ease-std);
+}
+.stops li::before {
+  counter-increment: stop;
+  content: counter(stop);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--blue);
+  color: var(--blue-dark);
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+.stops li.done::before { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stops li.current::before { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
+.stops li:first-child { border-top: none; }
+.stops p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.stops li.done { opacity: 0.65; }
+.stop-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.mini-btn {
+  border: 1px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.mini-btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.done-mark { color: #1e8e3e; font-weight: 700; font-size: 14px; }
+.trip-done p { margin: 4px 0 0; }
+
+/* ---------- earnings ---------- */
+
+.range-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+.range-toggle button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.range-toggle button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.earnings-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.earnings-total strong { font-size: 28px; color: var(--teal); }
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 12px 8px;
+  min-height: 170px;
+}
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bar-val { font-size: 11px; color: var(--muted); }
+.bar {
+  width: 100%;
+  max-width: 34px;
+  background: var(--blue);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: barGrow var(--dur-page) var(--ease-enter) both;
+}
+/* Bars grow left to right, one after another. */
+.bar-col:nth-child(2) .bar { animation-delay: 40ms; }
+.bar-col:nth-child(3) .bar { animation-delay: 80ms; }
+.bar-col:nth-child(4) .bar { animation-delay: 120ms; }
+.bar-col:nth-child(5) .bar { animation-delay: 160ms; }
+.bar-col:nth-child(6) .bar { animation-delay: 200ms; }
+.bar-col:nth-child(7) .bar { animation-delay: 240ms; }
+.bar-label { font-size: 12px; color: var(--muted); }
+.payout p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* ---------- notifications / more ---------- */
+
+/* The driver Notifications page now lives in portal.css
+ * (.portal-notif*). .notif-time is still used by the Support
+ * pages' message timestamps. */
+.notif-time { font-size: 12px; color: var(--muted); }
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--blue);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  margin-bottom: 16px;
+}
+.profile-head p { margin: 2px 0 0; opacity: 0.9; font-size: 14px; }
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+}
+.menu-list {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 16px;
+  background: #fff;
+  border: none;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+}
+.menu-item:first-child { border-top: none; }
+.menu-item.danger { color: #c5221f; justify-content: flex-start; }
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 20;
+  max-width: 90%;
+  text-align: center;
+  animation: toastIn var(--dur-std) var(--ease-enter) both;
+}
+
+/* ---------- public website ---------- */
+
+/* FULL-BLEED RULE — the bug that put white gaps beside the blue nav
+   and blue CTA bands: a background colour must live on a full-width
+   element, with the max-width centring on an INNER wrapper only.
+   Never put .page-wrap (max-width + margin auto) and a background
+   band on the same element, and never put max-width on a band
+   element itself. Pattern everywhere below: .hero > .hero-inner,
+   .counters-band > .page-wrap, .cta-band > .page-wrap,
+   .public-nav > .public-nav-inner, .public-footer >
+   .public-footer-inner. The driver/admin topbars follow the same
+   rule: the bar spans its flex body edge to edge, the max-width
+   lives on .dash-main / .admin-main. */
+
+.public-shell { min-height: 100vh; background: #fff; }
+/* White nav (2026-12-04): the hero below stays pale #eaf3fb, so the
+   top reads white nav, pale hero. The nav is sticky and scrolls over
+   white page content, so it keeps a 1px bottom border to still read
+   as a bar. Dark logo, navy links and both pills already work on
+   white, so nothing else changes here. */
+.public-nav {
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+.public-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+.public-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+/* Official Toggle Driver lockup (image). Height is set on the <img>;
+   width follows the lockup's 5:1 ratio, so it never distorts. */
+.site-logo {
+  flex-shrink: 0;
+  width: auto;
+  max-width: 100%;
+}
+/* The logo is a link (to the home of the section you are in). The
+   wrapper hugs the image so the click target is the lockup itself. */
+.site-logo-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.public-links { display: flex; gap: 20px; margin-left: 12px; }
+.public-links a {
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Yellow is unreadable on pale, so the hover is blue instead. */
+.public-links a:hover { color: var(--blue); }
+.public-actions { display: flex; gap: 10px; margin-left: auto; }
+.public-actions .btn { width: auto; padding: 10px 22px; font-size: 15px; }
+.public-footer { background: var(--navy); color: #fff; margin-top: 0; }
+.public-footer-inner { max-width: 1100px; margin: 0 auto; padding: 36px 20px; }
+.public-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+.public-footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 20px; }
+.public-footer-links a { color: #d7dee3; text-decoration: none; font-size: 14px; }
+.public-footer-links a:hover { color: #fff; }
+.public-footer p { font-size: 14px; color: #aeb8bf; margin: 0; }
+
+.page-wrap { max-width: 1100px; margin: 0 auto; padding: 48px 20px; }
+.pale-section { background: var(--pale); }
+.section-heading { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 12px; }
+.section-sub { font-size: 17px; color: var(--muted); line-height: 1.6; margin: 0 0 28px; max-width: 640px; }
+/* Fine print always sits a clear gap below whatever precedes it
+   (2026-12-04: the button-then-fine-print pairs on Requirements,
+   How It Works, Become a Driver, the homepage CTA band and the
+   driver portal had NO gap — Tailwind preflight zeroes p margins
+   and .fine-print set none). The CTA band's p rule sets margin
+   explicitly, so it needs its own override below. */
+.fine-print { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 16px; }
+.cta-band .fine-print { margin-top: 24px; }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.cta-row .btn { width: auto; }
+
+/* Hero — pale background (2026-12-04: same #eaf3fb as the
+   "driver dashboard on desktop" section, so the nav + hero read
+   as one continuous pale area at the top of the page). Text and
+   buttons are navy on pale; the counters band below stays blue. */
+.hero { position: relative; overflow: hidden; background: var(--pale); color: var(--navy); }
+/* Two columns on desktop (2026-12-04): text left, Ann's
+   illustration right, scaled evenly (width 100%, height auto, so
+   the aspect never distorts). Stacks on mobile — see the 900px
+   media query. */
+.hero-inner { position: relative; max-width: 1100px; margin: 0 auto; padding: 72px 20px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.hero-art { display: block; width: 100%; height: auto; }
+.hero-inner h1 { font-size: 36px; line-height: 1.3; max-width: 720px; margin: 0 0 28px; font-weight: 800; letter-spacing: -0.02em; }
+.hero-stats { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 32px; }
+.hero-stats strong { display: block; font-size: 24px; }
+.hero-stats span { font-size: 14px; opacity: 0.9; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-actions .btn { width: auto; min-width: 160px; }
+
+/* Scroll section — items fade up on scroll */
+.scroll-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.scroll-item {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.scroll-item img { width: 120px; height: auto; display: block; margin-bottom: 16px; }
+.scroll-item h3 { font-size: 19px; margin: 0 0 8px; line-height: 1.35; }
+.scroll-item p { color: var(--muted); line-height: 1.6; margin: 0; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-page) var(--ease-enter), transform var(--dur-page) var(--ease-enter); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Counters band */
+.counters-band { background: var(--blue); color: #fff; }
+.counters-band h2 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 8px; }
+.counters-band p { opacity: 0.9; margin: 0 0 32px; font-size: 17px; }
+.counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.counter strong { display: block; font-size: 36px; font-variant-numeric: tabular-nums; }
+/* The label rule must only hit the label: it is a DIRECT child of
+   .counter. The number itself lives in a span too (CountUp renders
+   <span class="counter-value"> inside <strong>), and the old broad
+   `.counter span` selector caught it and forced it to the label's
+   15px — that is why the counter numbers rendered small after the
+   CountUp change, even though .counter strong is 36px. With the
+   child combinator, the number inherits 36px from <strong> again. */
+.counter > span { font-size: 15px; opacity: 0.9; }
+
+/* Desktop preview — Ann's illustration (2026-12-04) replaces the
+   drawn browser mock. No card, border or shadow: the transparent
+   PNG sits straight on the pale section background. */
+.desktop-preview { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; }
+.desktop-preview .btn { width: auto; display: inline-block; }
+.desktop-preview-art { display: block; width: 100%; height: auto; }
+
+/* Why drive cards in the merged pale section (2026-12-04): the three
+   rectangles sit a generous gap below the preview inside the same
+   pale section — one section's padding, no seam. The heading uses
+   .section-heading; the cards reuse .scroll-items/.scroll-item.
+   2026-12-04 Ann: the heading sits centred over the three cards,
+   not left-aligned by the side. */
+.why-drive-block { margin-top: 64px; }
+.why-drive-block .section-heading { text-align: center; }
+
+/* The band is the full-width blue section; the inner .page-wrap
+   (max-width + centred) supplies the padding — see the FULL-BLEED
+   RULE above. */
+.cta-band { text-align: center; background: var(--blue); color: #fff; }
+.cta-band h2 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 12px; color: #fff; }
+.cta-band p { color: rgba(255, 255, 255, 0.92); font-size: 17px; line-height: 1.6; max-width: 640px; margin: 0 auto 24px; }
+.cta-band .btn { width: auto; display: inline-block; }
+.cta-band .cta-row { justify-content: center; }
+
+.steps-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.steps-grid li {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--yellow);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+/* Step titles must state their own colour: the blue section sets
+   color: #fff on the whole section, and without this the <strong>
+   inherits white and vanishes inside its white card (the body <p>
+   is safe — it already sets var(--muted)). */
+.steps-grid strong { display: block; font-size: 17px; margin-bottom: 6px; color: var(--ink); }
+.steps-grid p { color: var(--muted); line-height: 1.6; margin: 0; font-size: 15px; }
+
+/* One blue section for How it works + Ready when you are
+   (2026-12-04: merged so it reads taller). The steps keep their
+   white cards — they read exactly as before — while the section
+   heading goes white. The ready block below is centred, like the
+   old blue band; its fine print stays light-on-blue. */
+.blue-section { background: var(--blue); color: #fff; }
+.blue-section .section-heading { color: #fff; text-align: center; }
+.ready-block { margin-top: 64px; text-align: center; }
+.ready-block h2 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 12px; color: #fff; }
+.ready-block p { color: rgba(255, 255, 255, 0.92); font-size: 17px; line-height: 1.6; max-width: 640px; margin: 0 auto 24px; }
+.ready-block .cta-row { justify-content: center; }
+.ready-block .fine-print { margin-top: 24px; color: rgba(255, 255, 255, 0.85); font-size: 13px; }
+
+/* Prose pages — one even vertical rhythm (2026-12-04: the
+   Requirements page read as "scattered" because Tailwind preflight
+   zeroes every margin, so blocks ran together while only the
+   checklist's line-height gave any air. Paragraphs, lists and the
+   steps grid now all carry the same 16px bottom gap; the h1 keeps
+   its 16px, and the button's 8px top margin makes a 24px gap after
+   a paragraph. Body copy stays left-aligned on one edge, per the
+   design system.) */
+.prose-page h1 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 16px; }
+.prose-page h2 { font-size: var(--fs-h2); font-weight: 700; line-height: 1.3; margin: 28px 0 8px; }
+.prose-page p { line-height: 1.7; color: #333; font-size: 16px; margin-bottom: 16px; }
+.prose-page .btn { width: auto; display: inline-block; margin-top: 8px; }
+.prose-page .steps-grid { margin-bottom: 16px; }
+.checklist { padding-left: 20px; line-height: 2; font-size: 16px; margin-bottom: 16px; }
+
+/* Requirements hero banner (2026-12-04) — Ann's illustration edge
+   to edge above the text. The image is square, so it is cropped
+   with object-fit: cover to a banner height; object-position keeps
+   the driver, package and doorway in frame. The wrapper is a plain
+   full-width block (no max-width, no background) so the image spans
+   the viewport per the FULL-BLEED RULE. */
+.requirements-hero img { display: block; width: 100%; height: clamp(240px, 32vw, 420px); object-fit: cover; object-position: center 40%; }
+
+.faq-list { margin: 24px 0; }
+.faq-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.faq-item summary { font-weight: 700; cursor: pointer; font-size: 16px; }
+.faq-item p { margin: 10px 0 0; color: var(--muted); }
+.contact-form { max-width: 520px; margin-top: 24px; }
+.sent-note {
+  background: var(--pale);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+.help-grid .card { margin-bottom: 0; }
+.help-grid p { color: var(--muted); line-height: 1.6; margin: 4px 0 0; }
+
+/* ---------- onboarding & application status (Stage 3) ---------- */
+
+.steps-indicator {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.steps-indicator li { flex: 1; min-width: 72px; }
+.steps-indicator button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.steps-indicator button:disabled { cursor: default; }
+.steps-indicator .step-num {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 0;
+  background: #eef2f5;
+  color: var(--muted);
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    color var(--dur-micro) var(--ease-std);
+}
+.steps-indicator .step-current button { color: var(--blue); }
+.steps-indicator .step-current .step-num {
+  background: var(--blue);
+  color: #fff;
+}
+.steps-indicator .step-done .step-num {
+  background: var(--pale);
+  color: var(--blue-dark);
+}
+
+.onboarding-form { padding: 20px; }
+.onboarding-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.onboarding-actions .btn { flex: 1; }
+
+.doc-row {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.doc-row:first-of-type { border-top: none; }
+.doc-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.doc-file { margin: 0 0 8px; font-size: 14px; }
+.file-input-label {
+  display: inline-block;
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.file-input-label input { display: none; }
+
+.review-list { margin: 0 0 16px; }
+.review-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.review-list > div:first-child { border-top: none; }
+.review-list dt { color: var(--muted); }
+.review-list dd { margin: 0; font-weight: 600; text-align: right; }
+
+.status-banner {
+  background: var(--pale);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+.status-banner a { color: var(--blue); font-weight: 700; }
+.status-banner.status-approved { border-color: #1e8e3e; }
+
+/* Application status message card (driver Home, 2026-12-05) —
+   the admin's custom message for the driver, shown next to the
+   application status. Pale block with a blue edge, like the
+   status banner, so it reads as a message from Toggle Driver. */
+.application-message { margin-bottom: 16px; }
+
+/* KYC "under review" page (driver Home, 2026-12-08) — matches the
+   sample Ann sent (the real Toggle Driver review page): centred
+   ID-card illustration on a pale circle, bold navy heading, two
+   centred paragraphs. Plain centred block, no card — the portal
+   chrome (topbar, sidebar, mobile bottom nav) stays as it is. */
+.kyc-review {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px 24px;
+  text-align: center;
+}
+.kyc-review-illustration {
+  display: block;
+  width: 280px;
+  max-width: 80vw;
+  height: auto;
+  margin: 0 auto 8px;
+}
+.kyc-review h2 {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--navy);
+  margin: 16px 0 20px;
+}
+.kyc-review p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0 0 16px;
+}
+.kyc-review p:last-child { margin-bottom: 0; }
+.kyc-review .admin-message-text { text-align: left; margin-top: 24px; }
+
+/* Waitlist page (driver Home, 2026-12-08) — matches the sample
+   Ann sent (the real Toggle Driver waitlist page): small "Your
+   status" label, big bold "Waitlist" heading and one line of text,
+   all left-aligned, with the car at the Pickup sign centred below.
+   Plain block, no card — the portal chrome (topbar, sidebar,
+   mobile bottom nav) stays as it is. */
+.waitlist {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px 24px;
+}
+.waitlist-label {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.waitlist h2 {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+.waitlist p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0 0 16px;
+}
+.waitlist-illustration {
+  display: block;
+  width: 280px;
+  max-width: 92vw;
+  height: auto;
+  margin: 24px auto 0;
+}
+.admin-message-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+.admin-message-text {
+  background: var(--pale);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+/* Route-guard loading state (RequireDriverAccess, 2026-12-05) —
+   a bare centred loading page with NO portal shell: the sidebar
+   and topbar must never flash before the gate has decided where
+   the driver belongs. */
+.gate-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+/* Loading spinner (2026-12-07): just the round toggle mark from
+   the logo, turning — no wordmark, no text. */
+.loading-mark {
+  width: 64px;
+  height: 64px;
+  animation: toggle-spin 1s linear infinite;
+}
+
+/* Small inline spinner (2026-12-07): the same turning mark at
+   24px, for loading states inside an already-loaded page — page
+   content loaders, the map, field hints, the camera start, busy
+   buttons. Never a full-page spinner there. */
+.loading-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.loading-mark-sm {
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes toggle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-mark {
+    animation: none;
+  }
+}
+
+.status-line { font-size: 17px; margin: 0 0 8px; }
+.status-approved { color: #1e8e3e; }
+.status-rejected { color: #c5221f; }
+.status-review { color: var(--blue-dark); }
+.status-incomplete { color: #b06000; }
+
+.missing-list { margin: 0 0 16px; padding-left: 20px; line-height: 1.9; font-size: 15px; }
+
+/* ---------- driver portal layout (sidebar) ---------- */
+
+.dash-shell { display: flex; min-height: 100vh; background: var(--bg); }
+.dash-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+/* Desktop sidebar header — the app's More menu
+ * (files/toggle-app-reference/23-more-menu.jpg): blue band with a
+ * circular avatar (driver's first initial; no photo exists) and
+ * the driver's first name. The Toggle logo lives in the topbar. */
+.dash-profile-band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--blue);
+  padding: 20px 16px;
+}
+.dash-profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.dash-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.dash-profile-name {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+.dash-nav { display: flex; flex-direction: column; padding: 8px 0; gap: 2px; }
+/* Desktop sidebar rows (2026-12-09 — Ann: the desktop menu must
+ * match the mobile bottom nav, same six items, icons included):
+ * thin-line icon + label, grey when inactive, blue + bold when
+ * active — exactly like the phone tabs. The "More" rows that used
+ * to be listed here (Assignments, History, Your Zone, Incentive
+ * Programs, Invite & Earn, Support) live under the More item now.
+ * The More sheet itself keeps its own blue-text rows (no icons),
+ * per the real app's More menu. */
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    color var(--dur-micro) var(--ease-std);
+}
+.dash-nav-link:hover { background: var(--pale); }
+.dash-nav-link.active { color: var(--blue); font-weight: 800; }
+.dash-nav-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+/* Unread count on the Notifications row — same red badge as the
+ * topbar bell, pinned to the icon. */
+.dash-nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  background: #d93025;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  box-sizing: border-box;
+}
+/* "More" expands inline in the sidebar: the extra pages sit
+ * under it as plain blue-text rows (like the More sheet), aligned
+ * with the labels above. */
+.dash-nav-more-chevron {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform var(--dur-micro) var(--ease-std);
+}
+.dash-nav-link[aria-expanded="true"] .dash-nav-more-chevron {
+  transform: rotate(90deg);
+}
+.dash-nav-sub {
+  padding: 12px 16px 12px 48px;
+  font-size: 15px;
+}
+.dash-nav-sub.active { color: var(--blue); font-weight: 800; }
+.dash-sidebar-foot { margin-top: auto; padding: 16px; border-top: 1px solid var(--line); }
+.dash-sidebar-foot .dash-zone { font-weight: 400; color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.dash-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dash-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--blue);
+  color: #fff;
+  border-bottom: none;
+  padding: 12px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.dash-topbar strong { color: #fff; }
+.dash-topbar .app-bar-zone { color: rgba(255, 255, 255, 0.85); }
+.dash-topbar .link { color: #fff; }
+.dash-topbar .dash-logout { margin-left: 12px; }
+.dash-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+/* Icon-only top-bar buttons (bell for notifications, ticket for
+   support) — white icons on the blue top bar, next to log out. */
+.topbar-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.topbar-icon-btn:hover { background: rgba(255, 255, 255, 0.15); }
+.topbar-icon-btn.active { background: rgba(255, 255, 255, 0.22); }
+.topbar-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  background: #d93025;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  padding: 0 4px;
+}
+.dash-main { flex: 1; padding: 16px 16px 24px; max-width: 480px; width: 100%; margin: 0 auto; }
+.dash-bottom-nav { display: none; }
+
+/* ---------- admin layout ---------- */
+
+.admin-shell { display: flex; min-height: 100vh; background: var(--bg); }
+.admin-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.admin-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.admin-brand strong { display: block; font-size: 16px; }
+.admin-brand span { display: block; font-size: 12px; opacity: 0.75; }
+.admin-nav { display: flex; flex-direction: column; padding: 12px; gap: 2px; }
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius);
+  color: #d7dee3;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    color var(--dur-micro) var(--ease-std),
+    box-shadow var(--dur-micro) var(--ease-std);
+}
+.admin-nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.admin-nav-link.active { background: var(--blue); color: #fff; box-shadow: inset 4px 0 0 var(--yellow); }
+/* Same 20px icon treatment as the driver sidebar; currentColor
+   keeps the icon readable on the navy sidebar and white on the
+   active blue item. */
+.admin-nav-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+.admin-nav-label { flex: 1; }
+.admin-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--blue);
+  color: #fff;
+  border-bottom: none;
+  padding: 14px 24px;
+}
+.admin-topbar strong { color: #fff; }
+.admin-topbar-note { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+.admin-topbar .btn-ghost { background: #fff; color: var(--navy); }
+.admin-topbar .btn-ghost:hover { background: var(--pale); }
+.admin-main { flex: 1; padding: 28px 24px; max-width: 900px; }
+.admin-topbar-user { margin-left: auto; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+.admin-topbar-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+/* Inline (auto-width) buttons for admin rows — .btn is full-width by default. */
+.btn-inline { display: inline-block; width: auto; padding: 10px 18px; font-size: 14px; }
+
+/* Admin tables (drivers, audit logs). */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-top: 12px;
+}
+/* Wide admin tables scroll sideways on narrow screens instead of
+   clipping or squeezing their columns (Stage 12 fix, item 35).
+   The table keeps a minimum width so its columns stay readable
+   inside the scroll container. */
+.table-scroll { overflow-x: auto; }
+.table-scroll .admin-table { min-width: 760px; }
+.admin-table td.nowrap { white-space: nowrap; }
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  vertical-align: top;
+}
+.admin-table th {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-sub { display: block; font-size: 12px; color: var(--muted); }
+
+/* Tab row (Earnings & Payouts, Stage 9). */
+/* App-style tabs: text tabs with a yellow underline on the active
+   tab (OFFERS / COMPLETED), not filled pills. */
+.tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+.tab-btn {
+  position: relative;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 0;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  transition: color var(--dur-micro) var(--ease-std);
+}
+/* The underline slides in from the left instead of snapping on:
+   a yellow bar that grows from the tab's left edge when active. */
+.tab-btn::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-std) var(--ease-enter);
+}
+.tab-btn:hover { color: var(--blue-dark); }
+.tab-btn.active { background: transparent; color: var(--blue-dark); }
+.tab-btn.active::after { transform: scaleX(1); }
+
+/* Summary cards (Earnings & Payouts, Stage 9). */
+.summary-value { font-size: 24px; font-weight: 700; margin: 4px 0; white-space: nowrap; }
+.summary-label { font-size: 14px; color: var(--muted); margin: 0; white-space: nowrap; }
+
+/* Status badges (drivers, documents, deliveries). */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--pale);
+  white-space: nowrap;
+  color: var(--blue-dark);
+}
+.status-badge.approved { background: #e6f4ea; color: #1e8e3e; }
+.status-badge.rejected,
+.status-badge.suspended { background: #fce8e6; color: #c5221f; }
+.status-badge.pending,
+.status-badge.under_review { background: #fef7e0; color: #b06000; }
+.status-badge.deactivated,
+.status-badge.neutral { background: #f1f3f4; color: var(--muted); }
+
+/* "Needs review" marker on the drivers list. */
+.needs-review {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef7e0;
+  color: #b06000;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Admin dashboard link cards. */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.admin-link-card { text-decoration: none; color: inherit; }
+.admin-link-card:hover { border-color: var(--blue); }
+
+/* Card hover lift — one lift for every card that acts like a
+   button or a showcase tile: admin link cards, offer cards, the
+   homepage scroll items and step tiles. Plain content cards
+   (forms, detail panels, assignment cards with maps and inputs)
+   stay put — a lift there would fight their interactive content.
+   Scroll items lift only once revealed, so the hover transform
+   never overrides the .reveal entrance. */
+.admin-link-card,
+.card.offer,
+.steps-grid li {
+  transition:
+    transform var(--dur-micro) var(--ease-std),
+    box-shadow var(--dur-micro) var(--ease-std),
+    border-color var(--dur-micro) var(--ease-std);
+}
+.scroll-item {
+  transition:
+    transform var(--dur-page) var(--ease-enter),
+    box-shadow var(--dur-micro) var(--ease-std),
+    border-color var(--dur-micro) var(--ease-std),
+    opacity var(--dur-page) var(--ease-enter);
+}
+.admin-link-card:hover,
+.card.offer:hover,
+.scroll-item.visible:hover,
+.steps-grid li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(4, 30, 66, 0.1);
+  border-color: var(--blue);
+}
+
+/* Key/value rows in the driver workspace. */
+.kv { margin: 0 0 12px; }
+.kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.kv > div:last-child { border-bottom: none; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* Permission toggle rows on the Roles page. */
+.perm-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.perm-row:last-child { border-bottom: none; }
+.perm-row .agree { margin-bottom: 0; }
+.placeholder-page h1 { font-size: 28px; margin: 0 0 10px; }
+.placeholder-page p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+.placeholder-note {
+  background: var(--pale);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--blue-dark) !important;
+  font-weight: 600;
+}
+
+/* ---------- Stage 4: live driver portal ---------- */
+
+/* Delivery workflow stepper — current step highlighted, done steps dimmed. */
+.stops li.current { background: var(--pale); border-radius: var(--radius); padding-left: 46px; padding-right: 8px; }
+.stops li.current strong { color: var(--blue-dark); }
+
+/* Proof-of-delivery photo upload row. */
+.proof-row { margin-top: 12px; }
+
+/* Inline form inside a card (problem report, ticket reply). */
+.inline-form { margin-top: 12px; }
+.inline-form .field textarea { min-height: 72px; resize: vertical; }
+
+/* History search + filter row. */
+.search-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.search-row .search-field { flex: 1; min-width: 200px; }
+
+/* Support ticket conversation thread. */
+.thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.msg {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.msg.own { background: var(--pale); border-color: var(--blue); }
+.msg p { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
+
+/* ---------- Toggle Driver app restyle ---------- */
+
+/* Dark navy earnings breakdown panel with dotted dividers and a
+   teal estimate, like the app's trip-detail earnings card. */
+.earnings-panel {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.earnings-panel-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.earnings-panel-total span { font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+.earnings-panel-total strong { font-size: 28px; font-weight: 800; color: var(--teal-bright); }
+.earnings-panel-sub {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 16px 0 4px;
+}
+.earnings-panel .offer-breakdown { margin-bottom: 0; }
+.earnings-panel .offer-breakdown > div { border-bottom: 1px dotted rgba(255, 255, 255, 0.35); padding: 9px 0; }
+.earnings-panel .offer-breakdown > div:last-child { border-bottom: none; }
+.earnings-panel .offer-breakdown dt { color: rgba(255, 255, 255, 0.8); }
+.earnings-panel .offer-breakdown dd { color: #fff; }
+.earnings-panel .empty { color: rgba(255, 255, 255, 0.85); background: transparent; border-color: rgba(255, 255, 255, 0.3); }
+
+/* Dotted-divider ledger inside payout cards. */
+.ledger { margin: 8px 0 0; }
+.ledger > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--line); font-size: 14px; }
+.ledger > div:last-child { border-bottom: none; }
+.ledger dt { color: var(--muted); }
+.ledger dd { margin: 0; font-weight: 700; color: var(--blue-dark); white-space: nowrap; }
+
+/* Payout step tracker (merged into Earnings 2026-12-05) — like the
+   Walmart Toggle app's order-status bar: a horizontal line with a
+   dot per stage. Completed stages are filled blue, the current
+   stage is a blue ring, upcoming stages are grey, and the stage
+   name sits under each dot. The first and last dots sit at the
+   line's ends, so the track runs from the first dot's centre to
+   the last dot's centre. */
+.payout-stepper { position: relative; display: flex; margin: 16px 0 4px; }
+.payout-stepper-track {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 7px;
+  height: 2px;
+  background: #d6dae1;
+  border-radius: 2px;
+}
+.payout-stepper-fill { height: 100%; background: var(--blue); border-radius: 2px; }
+.payout-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  min-width: 0;
+}
+.payout-step:first-child { align-items: flex-start; }
+.payout-step:last-child { align-items: flex-end; }
+.payout-step-dot {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c9ced6;
+  position: relative;
+  z-index: 1;
+}
+.payout-step.done .payout-step-dot { background: var(--blue); }
+.payout-step.current .payout-step-dot {
+  background: #fff;
+  border: 3px solid var(--blue);
+}
+.payout-step.current .payout-step-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.payout-step-label { font-size: 13px; color: var(--muted); text-align: center; }
+.payout-step:first-child .payout-step-label { text-align: left; }
+.payout-step:last-child .payout-step-label { text-align: right; }
+.payout-step.done .payout-step-label,
+.payout-step.current .payout-step-label { color: var(--navy); }
+.payout-step.current .payout-step-label { font-weight: 700; }
+
+/* Reversed / refunded payouts have no forward progress to track,
+   so they get a plain notice instead of a stepper that would lie
+   about where the money is. */
+.payout-stepper-note {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 16px 0 4px;
+}
+.payout-stepper-note strong { color: var(--navy); }
+
+@media (max-width: 400px) {
+  .payout-step-label { font-size: 12px; }
+}
+
+/* Navy summary panel for the payout detail page. */
+.kv-panel { background: var(--navy); color: #fff; border: none; }
+.kv-panel .kv dt { color: rgba(255, 255, 255, 0.8); }
+.kv-panel .kv dd { color: #fff; }
+.kv-panel .kv > div { border-bottom: 1px dotted rgba(255, 255, 255, 0.35); }
+.kv-panel .kv > div:last-child { border-bottom: none; }
+.kv-panel p { color: rgba(255, 255, 255, 0.85); }
+
+/* Illustrated empty states (flat art + one centred line). */
+.empty-state { text-align: center; padding: 28px 16px; border: 1px dashed #bcd7f0; border-radius: 12px; background: var(--pale); margin-bottom: 16px; }
+.empty-state svg { margin-bottom: 8px; }
+.empty-state p { color: var(--blue-dark); font-weight: 600; margin: 0; text-align: center; }
+
+/* Offer-history rows as cards. */
+.history-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.history-row strong { display: block; margin-bottom: 2px; }
+.history-row .offer-meta { margin: 0; }
+
+/* Numbered timeline for the tracking detail page: numbered circles
+   on a connecting line with blue time labels, like the app's
+   trip-update flow. */
+.timeline { list-style: none; padding: 0; margin: 0 0 16px; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 17px; top: 24px; bottom: 24px; width: 2px; background: var(--line); }
+.timeline-row { position: relative; padding-left: 48px; margin-bottom: 12px; }
+.timeline-num {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--blue);
+  color: var(--blue-dark);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  z-index: 1;
+}
+.timeline-row .card { margin-bottom: 0; }
+.timeline-time { color: var(--blue); font-weight: 700; }
+
+/* White arrow in a blue circle, as on the app's START button. */
+.btn .arrow-circle { width: 20px; height: 20px; vertical-align: -5px; margin-right: 6px; }
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .scroll-items { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .counters { grid-template-columns: 1fr; gap: 16px; }
+  .desktop-preview { grid-template-columns: 1fr; }
+  /* Hero stacks on mobile (2026-12-04): copy first, illustration
+     below it, capped so it never dominates the screen. */
+  .hero-inner { grid-template-columns: 1fr; gap: 32px; padding: 48px 20px; }
+  .hero-art { max-width: 480px; margin: 0 auto; }
+  .help-grid { grid-template-columns: 1fr; }
+  .public-links { display: none; }
+  .dash-sidebar { display: none; }
+  .dash-main { padding: 16px 16px 90px; }
+  .dash-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    z-index: 10;
+  }
+  .dash-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+    padding: 8px 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    position: relative;
+  }
+  .dash-bottom-nav a.active { color: var(--blue); font-weight: 700; box-shadow: inset 0 -3px 0 var(--yellow); }
+  .dash-bottom-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+  }
+  .admin-sidebar { width: 200px; }
+}
+
+@media (max-width: 600px) {
+  .hero-inner h1 { font-size: 27px; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .public-actions .public-cta { display: none; }
+  .admin-sidebar { display: none; }
+  /* Keep the top-bar bell + ticket visible on phones: hide the
+     supplementary zone / user text so the icons fit. */
+  .dash-topbar .app-bar-zone { display: none; }
+  .admin-topbar-user { display: none; }
+
+  /* Mobile layout fixes (2026-12-05 — Ann opened the site on
+     another phone and the layout looked scattered):
+     1. Public nav at 320px: the 180px-wide logo + "Sign in" pill
+     did not fit, so the button wrapped to "Sign / in". Shrink the
+     logo (its height is an inline style, so this needs !important),
+     tighten the nav gaps, and keep the button on one line. */
+  .public-nav-inner { gap: 12px; padding: 12px 16px; }
+  .public-nav .site-logo { height: 28px !important; }
+  .public-actions .btn { white-space: nowrap; padding: 10px 16px; }
+  /* 2. Hero stats wrapped 2+1 at every phone width, leaving
+     "Weekly" alone on its own row. A 3-column grid with slightly
+     smaller type keeps all three in one tidy row. */
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .hero-stats strong { font-size: 20px; }
+  .hero-stats span { font-size: 12px; }
+  /* 3. Hero buttons stacked as half-width pills at 360px and
+     below; make them full-width and stacked instead. */
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; min-width: 0; }
+  /* 4. Counters band: "$888,834,062" at 36px fit at 320px but with
+     little headroom as the figures tick up; step down slightly. */
+  .counter strong { font-size: 30px; }
+}
+
+/* ---------- focus ---------- */
+
+/* One visible keyboard-focus treatment for every interactive
+   element, so tabbing through the site is always obvious. */
+.btn:focus-visible,
+.link:focus-visible,
+.topbar-icon-btn:focus-visible,
+.back:focus-visible,
+.mini-btn:focus-visible,
+.tab-btn:focus-visible,
+.dash-nav-link:focus-visible,
+.admin-nav-link:focus-visible,
+.dash-bottom-nav a:focus-visible,
+.menu-item:focus-visible,
+.file-input-label:focus-visible,
+.range-toggle button:focus-visible,
+.public-links a:focus-visible,
+.public-brand:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---------- auto-update banner (2026-12-12) ---------- */
+
+/* Slim navy bar pinned to the bottom when a newer deploy exists
+   than the code this tab is running. Bogle inherits from body;
+   Refresh is the royal-blue pill. Sits above portal bottom nav. */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(4, 30, 66, 0.35);
+  animation: toastIn var(--dur-std) var(--ease-enter) both;
+}
+.update-banner-icon { flex: none; }
+/* Driver/admin portals have a fixed mobile bottom nav (~57px +
+   safe area); sit above it instead of covering it. */
+@media (max-width: 900px) {
+  .update-banner-above-nav {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.update-banner-text {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+}
+.update-banner-refresh {
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 20px;
+  background: var(--blue);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-std);
+}
+.update-banner-refresh:hover { background: var(--blue-dark); }
+.update-banner-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+}
+.update-banner-dismiss:hover { color: #fff; }
+.update-banner-refresh:focus-visible,
+.update-banner-dismiss:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .update-banner { gap: 8px; padding: 8px 8px 8px 12px; }
+  .update-banner-text { font-size: 14px; }
+  .update-banner-refresh { padding: 8px 16px; font-size: 14px; }
+}
+
+/* ---------- reduced motion ---------- */
+
+/* Users who ask for reduced motion get none of it: every
+   transition and animation collapses to instant, scroll snapping
+   is off, and scroll-revealed items are shown immediately instead
+   of waiting for their entrance. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

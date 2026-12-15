@@ -1,0 +1,271 @@
+/* Driver Earnings page (redesign 2026-12-08, from the real Toggle
+ * Driver app screenshot). Page-specific styles only — the shared
+ * design system (.portal-band, .portal-band-dark, .portal-card,
+ * .portal-pill-btn, .portal-tag) lives in portal.css, untouched. */
+
+/* ---------- Blue header band + teal daily bars ---------- */
+
+.portal-earnings .earn-band {
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 20px 16px 16px;
+}
+
+.portal-earnings .earn-band h3 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.earn-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 132px;
+}
+
+.earn-bar-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.earn-bar-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+.earn-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 3px 3px 0 0;
+  background: var(--teal-bright);
+}
+
+.earn-bar-col.future .earn-bar {
+  opacity: 0.45;
+}
+
+.earn-bar-label {
+  margin-top: 6px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.earn-bar-label .earn-bar-day {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bfe3ff;
+}
+
+.earn-bar-label .earn-bar-date {
+  display: block;
+  font-size: 12px;
+  color: #fff;
+}
+
+/* ---------- Dark-blue current-week band (tappable) ---------- */
+
+.portal-earnings .earn-dark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  text-align: left;
+  font: inherit;
+  color: #fff;
+  cursor: pointer;
+  padding: 16px 20px;
+}
+
+.portal-earnings .earn-dark-left {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.portal-earnings .earn-dark-left span,
+.portal-earnings .earn-dark-right span {
+  display: block;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.portal-earnings .earn-dark-left strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.portal-earnings .earn-dark-right {
+  display: block;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.portal-earnings .earn-dark-right strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--teal-bright);
+  margin-top: 2px;
+}
+
+.earn-chevron {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Weekly Earnings Summary ---------- */
+
+.earn-summary {
+  margin-top: 24px;
+}
+
+.earn-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.earn-summary-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.earn-info-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.earn-summary-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.earn-year {
+  margin: 20px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.earn-week-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 2px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.earn-week-row .earn-week-range {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.earn-week-row .earn-week-amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.earn-week-row .earn-chevron {
+  color: var(--blue);
+  transition: transform var(--dur-micro) var(--ease-std);
+}
+
+.earn-week-row[aria-expanded='true'] .earn-chevron {
+  transform: rotate(90deg);
+}
+
+/* ---------- Expanded week detail ---------- */
+
+.earn-week-detail {
+  padding: 12px 2px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.earn-detail-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.earn-week-detail .earn-detail-label:not(:first-child) {
+  margin-top: 16px;
+}
+
+.earn-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--line);
+  font-size: 15px;
+}
+
+.earn-day-row:last-child {
+  border-bottom: none;
+}
+
+.earn-day-row.future {
+  color: var(--muted);
+}
+
+.earn-day-row strong {
+  font-weight: 700;
+}
+
+.earn-week-detail .card {
+  margin-top: 10px;
+}
+
+/* ---------- Balance card (kept from the old page) ---------- */
+
+.earn-balance {
+  margin-top: 24px;
+}
+
+.earn-balance h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.earn-balance .offer-breakdown {
+  margin-bottom: 0;
+}

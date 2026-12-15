@@ -1,0 +1,901 @@
+/* Driver portal redesign (2026-12-08) — the design system from
+ * Ann's reference screenshots of the real Toggle Driver app:
+ * royal-blue pill buttons, white cards with soft shadows, pale-grey
+ * page backgrounds, teal accent bars, pale-yellow tags, dark-blue
+ * bands. This file governs Home, Offers, Earnings and Profile.
+ * Desktop keeps the existing portal chrome (sidebar/topbar); the
+ * phone layout matches the screenshots. */
+
+/* ---------- Type: Bogle (real app font) + Nunito Sans fallback ----------
+ * Fidelity pass 2026-12-09: the real Toggle Driver app sets its UI
+ * in Walmart's Bogle family. Ann 2026-12-09: the WHOLE site uses
+ * it now — the stack lives on body in index.css (marketing,
+ * admin, auth and driver portal alike), so there is no
+ * portal-only font rule here any more.
+ * Bogle 400/700/900 come from CDNFonts (see index.html); Nunito
+ * Sans is the closest freely-licensed match and the fallback when
+ * the CDN is unreachable. Buttons and inputs inherit it via
+ * index.css (button, input { font-family: inherit }). */
+
+/* ---------- Home ---------- */
+
+.portal-home {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* The map bleeds to the column edges like the app; the sheet
+ * sits below it. Desktop (2026-12-09 — Ann: the portal must look
+ * the same on desktop as on mobile): the content column is
+ * phone-width, so these bleed rules are the base style at every
+ * width, not a phone-only override. */
+.portal-home {
+  margin: -16px -16px 0;
+}
+.portal-home .portal-map-wrap {
+  border-radius: 0;
+}
+.portal-home .portal-map-wrap .map-container {
+  border: none;
+  border-radius: 0;
+}
+/* Inline heights on the map are overridden so the map fills ~52%
+ * of the viewport, like the screenshot. */
+.portal-home .portal-map-wrap .map-container,
+.portal-home .portal-map-wrap .map-loading {
+  height: 52vh !important;
+}
+
+/* ---------- Home map ---------- */
+
+.portal-map-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.portal-map-wrap .map-container {
+  border: none;
+}
+
+.portal-map-driver-pin {
+  background: transparent;
+  border: none;
+}
+.portal-map-driver-pin svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  padding: 8px;
+}
+
+.portal-map-store-pin {
+  background: transparent;
+  border: none;
+}
+/* Store pins are the real app's orange ring with a blue toggle
+ * centre (Your Zone screenshot, 08): one self-contained SVG, so
+ * the CSS only sizes it and drops the shadow. */
+.portal-map-store-pin svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+
+.portal-map-zone-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 500;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.portal-map-controls {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Map controls: white rounded squares (real Home screenshot,
+ * 07 — info + re-centre), not circles. The stores toggle keeps
+ * the same shape so the three read as one control stack. */
+.portal-map-control {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+.portal-map-control.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.portal-map-popover {
+  position: absolute;
+  left: 12px;
+  right: 64px;
+  bottom: 60px;
+  z-index: 600;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  padding: 12px 14px;
+}
+.portal-map-popover p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.portal-map-zones {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 60px;
+  z-index: 600;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  padding: 12px 14px;
+}
+.portal-map-zones-title {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.portal-map-zone-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.portal-map-zone-option.current {
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* ---------- Bottom sheet + TOGGLE NOW ---------- */
+
+.portal-sheet {
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  padding: 8px 16px 20px;
+  margin-top: -16px;
+  position: relative;
+  z-index: 5;
+}
+
+.portal-sheet-handle {
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d5dbe0;
+  margin: 0 auto 14px;
+}
+
+.portal-toggle-now {
+  width: 100%;
+  padding: 18px 17px;
+  border: none;
+  border-radius: 999px;
+  /* Ann 2026-12-09: the other blue (#5878c8, sampled from her
+   * photo), not the dark navy #253db9 the fidelity pass used. */
+  background: #5878c8;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    transform var(--dur-micro) var(--ease-std);
+}
+.portal-toggle-now:active {
+  transform: scale(0.98);
+}
+.portal-toggle-now:hover {
+  background: #4a67ad;
+}
+
+/* Online state (Ann's 2026-12-09 photo): the TOGGLE NOW button is
+ * gone and the sheet shows "Searching for offers near you" with a
+ * spinning blue ring, then the "Getting more offers" row, then the
+ * popular-times chart. The ring is the same #5878c8 as TOGGLE NOW. */
+.portal-searching {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 2px 18px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.portal-searching-spinner {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(88, 120, 200, 0.25);
+  border-top-color: #5878c8;
+  animation: portal-spin 1s linear infinite;
+}
+@keyframes portal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-searching-spinner {
+    animation: none;
+  }
+}
+.portal-more-offers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 18px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.portal-more-offers-icon {
+  flex-shrink: 0;
+  color: var(--blue);
+  display: flex;
+}
+.portal-more-offers-text {
+  min-width: 0;
+}
+.portal-more-offers-text strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.portal-more-offers-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.portal-more-offers-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+/* Quiet way back offline — the photo shows no such control, but
+ * without one the driver could never get TOGGLE NOW back. */
+.portal-go-offline {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 17px;
+  border: 1.5px solid #d5dbe0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.portal-go-offline:active {
+  transform: scale(0.98);
+}
+.portal-sheet .fine-print {
+  margin: 10px 2px 0;
+  text-align: center;
+}
+
+/* ---------- Popular offer times chart ---------- */
+
+.portal-chart {
+  margin-top: 20px;
+}
+.portal-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.portal-chart-head strong {
+  display: block;
+  font-size: 16px;
+}
+.portal-chart-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.portal-chart-chevron {
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.portal-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 110px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0;
+}
+.portal-chart-bar-wrap {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+}
+.portal-chart-bar {
+  width: 100%;
+  max-width: 22px;
+  border-radius: 3px 3px 0 0;
+  background: #216cff;
+}
+.portal-chart-bar.past {
+  background: #d3d8dd;
+}
+.portal-chart-label {
+  position: absolute;
+  bottom: -20px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.portal-chart-bars {
+  margin-bottom: 24px;
+}
+.portal-chart-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- "Get offers until" ---------- */
+
+.portal-home-active {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.portal-until {
+  margin: 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: 15px;
+}
+.portal-until-pill {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* ---------- Trip offer card ---------- */
+
+.portal-trip-card {
+  padding: 16px;
+}
+.portal-trip-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+/* Offer amount: the real cards set the amount at ~28px (offer
+ * cards screenshot, 15), not 40px. */
+.portal-trip-amount {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.portal-trip-estimate {
+  color: var(--muted);
+  font-size: 13px;
+}
+.portal-trip-chevron {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.portal-trip-includes {
+  background: #f4f6f8;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 14px 0 0;
+}
+.portal-trip-includes-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.portal-trip-includes-row {
+  margin: 4px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.portal-tip-diamond {
+  color: #1e8e3e;
+  margin-right: 4px;
+}
+
+.portal-trip-line {
+  margin: 14px 0 0;
+  font-size: 16px;
+}
+
+.portal-trip-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 14px;
+}
+.portal-trip-toggle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.portal-trip-person {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8eaed;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.portal-trip-main {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.portal-trip-sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.portal-trip-tag {
+  display: inline-block;
+  background: #fdf3c4;
+  border: 1px solid #f0df8e;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  margin: 14px 0 0;
+}
+
+.portal-trip-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.portal-trip-decline {
+  font-size: 14px;
+}
+
+.portal-pill-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-std),
+    transform var(--dur-micro) var(--ease-std);
+}
+.portal-pill-btn:active {
+  transform: scale(0.98);
+}
+.portal-pill-btn:hover {
+  background: var(--blue-dark);
+}
+.portal-pill-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- Shared portal design system ---------- */
+
+/* Blue header band (Earnings, Profile). */
+.portal-band {
+  background: var(--blue);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.portal-band-dark {
+  background: var(--blue-dark);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.portal-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 16px;
+}
+.portal-tag {
+  display: inline-block;
+  background: #fdf3c4;
+  border: 1px solid #f0df8e;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* ---------- Bottom nav: six tabs + More ---------- */
+
+@media (max-width: 600px) {
+  .dash-bottom-nav a,
+  .dash-bottom-nav button {
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 8px 0 8px;
+  }
+  .dash-bottom-nav button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .dash-bottom-nav button.active {
+    color: var(--blue);
+    font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--yellow);
+  }
+  .dash-bottom-nav-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e01f26;
+    border: 2px solid #fff;
+  }
+  .dash-bottom-nav-icon {
+    position: relative;
+  }
+}
+
+/* "More" sheet above the bottom nav — the card's content
+ * (blue header band, blue-text rows, Close) lives in the
+ * "More" sheet section at the end of this file. */
+.portal-more-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 30, 66, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+.portal-more-sheet-card {
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Your Zone page (real app screenshot, 08) ----------
+ * The header and the map bleed to the column edges like the app
+ * (base style at every width — the column is phone-width on
+ * desktop too, 2026-12-09). */
+.portal-zone {
+  margin: -16px -16px 0;
+}
+.portal-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--blue);
+  color: #fff;
+  border-radius: 0;
+  padding: 14px 16px;
+  margin: 0;
+}
+.portal-zone-back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 28px;
+  line-height: 1;
+}
+.portal-zone-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.portal-zone-change {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.portal-zone-note {
+  margin: 12px 0 0;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.portal-zone .portal-map-wrap {
+  border-radius: 0;
+}
+
+/* ---------- Incentive Programs + Invite & Earn ---------- */
+
+.portal-incentive {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.portal-incentive-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pale);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.portal-incentive-body {
+  min-width: 0;
+}
+.portal-incentive-body h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.portal-incentive-body p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.portal-incentive-body .portal-incentive-reward {
+  color: var(--ink);
+  font-weight: 700;
+}
+.portal-incentive-body .portal-incentive-expiry {
+  font-size: 13px;
+}
+
+.portal-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 16px;
+}
+.portal-invite h3 {
+  margin: 12px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.portal-invite p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Notifications page (real app screenshot, 21) ---------- */
+
+/* White page, like the app: the blue header band bleeds to the
+ * edges of the driver column, then plain full-width rows. Title
+ * bold dark-grey, timestamp small grey, body grey — in that order,
+ * as in the reference. Read rows soften the title; unread rows
+ * keep it bold and show the "Mark as read" link. */
+.portal-notif {
+  background: #fff;
+  margin: -16px -16px 0;
+  padding: 0 16px 32px;
+}
+.portal-notif-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--blue);
+  color: #fff;
+  margin: 0 -16px;
+  padding: 14px 16px;
+}
+.portal-notif-back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 28px;
+  line-height: 1;
+}
+.portal-notif-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.portal-notif-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 0 0;
+}
+.portal-notif-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.portal-notif-row:last-of-type {
+  border-bottom: none;
+}
+.portal-notif-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: #3c4043;
+  line-height: 1.35;
+}
+.portal-notif-row.is-read .portal-notif-title {
+  font-weight: 600;
+  color: var(--muted);
+}
+.portal-notif-time {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.portal-notif-body {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.portal-notif-mark {
+  margin-top: 10px;
+}
+/* ---------- "More" sheet (real app screenshot, 23) ---------- */
+
+/* Blue header band with the circular avatar + first name, then
+ * plain blue-text rows — the app's More menu has no icons on its
+ * rows (only the navigation-app row has one, and we have no such
+ * page). The sheet keeps its bottom-sheet form and Close button;
+ * the warning popup covering the bottom of the reference is NOT
+ * part of the app design and is not reproduced. */
+.portal-more-sheet-card {
+  padding: 0 0 28px;
+  overflow: hidden;
+}
+.portal-more-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--blue);
+  padding: 20px 16px;
+}
+.portal-more-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.portal-more-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.portal-more-name {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+.portal-more-link {
+  display: block;
+  padding: 18px 16px;
+  color: var(--blue);
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 600;
+}
+.portal-more-close {
+  margin: 16px auto 0;
+}
