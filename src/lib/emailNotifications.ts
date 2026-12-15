@@ -19,10 +19,10 @@
 
 import { supabase } from './supabase'
 
-export const EMAIL_PORTAL_URL = 'https://toggledriver.delivery/'
+export const EMAIL_PORTAL_URL = '/'
 
 /** Sign-in page, linked from decision emails (KYC, waitlist). */
-export const LOGIN_URL = 'https://toggledriver.delivery/login'
+export const LOGIN_URL = '/login'
 
 export interface EmailRecipient {
   email: string

@@ -342,11 +342,11 @@ export default function Register() {
           <p>
             Learn more about the Toggle Driver app at{' '}
             <a
-              href="https://toggledriver.delivery/"
+              href="/"
               target="_blank"
               rel="noreferrer"
             >
-              toggledriver.delivery.
+              your verified sending domain.
             </a>
           </p>
         </div>

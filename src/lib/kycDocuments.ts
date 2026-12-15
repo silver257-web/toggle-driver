@@ -32,7 +32,7 @@ export const KYC_DOCUMENTS: KycDocument[] = [
     title: 'Background Check Disclosure',
     heading: 'BACKGROUND CHECK DISCLOSURE DOCUMENT',
     body: [
-      'Walmart Inc. (the "Company") may order a "consumer report" (a background report) on you from a consumer reporting agency ("CRA") in connection with your proposal to enter into an independent contractor engagement, (including while awaiting openings in your zone), and if you are engaged, may order additional background reports on you from a CRA while you are engaged (including active, inactive or paused status), and while you are involved in any appeal, pre-arbitration, or arbitration process relating to your...',
+      'Toggle Driver (the "Company") may order a "consumer report" (a background report) on you from a consumer reporting agency ("CRA") in connection with your proposal to enter into an independent contractor engagement, (including while awaiting openings in your zone), and if you are engaged, may order additional background reports on you from a CRA while you are engaged (including active, inactive or paused status), and while you are involved in any appeal, pre-arbitration, or arbitration process relating to your...',
     ],
   },
   // Written by Muse, not the real app's wording — needs a lawyer's eye before real drivers sign.

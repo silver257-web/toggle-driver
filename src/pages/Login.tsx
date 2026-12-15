@@ -7,7 +7,7 @@ import { loadAdminRolesAndPermissions } from '../lib/adminData'
 import { useDriver } from '../state/driver'
 
 // Login redesign (2026-12-08): email-first two-step flow matching the
-// sample Ann sent — the real Walmart Toggle Driver sign-in page.
+// sample Ann sent — the real  Toggle Driver sign-in page.
 // Step 1: email only, with the privacy lines and a Continue button.
 // Step 2: password for that email.
 //
@@ -227,11 +227,11 @@ export default function Login() {
               <p>
                 Learn more about the Toggle Driver app at{' '}
                 <a
-                  href="https://toggledriver.delivery/"
+                  href="/"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  toggledriver.delivery.
+                  your verified sending domain.
                 </a>
               </p>
             </div>

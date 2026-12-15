@@ -51,11 +51,11 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  /* Whole site in Bogle (Ann 2026-12-09) — the real Toggle Driver
+  /* Whole site in Nunito Sans (Ann 2026-12-09) — the real Toggle Driver
      app's font, loaded as a CDN embed in index.html; Nunito Sans
      is the closest freely-licensed fallback. Inter stays in the
      stack as a further fallback, never the first choice. */
-  font-family: 'Bogle', 'Nunito Sans', Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans', Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-size: 16px;
@@ -421,7 +421,7 @@ body {
 
 /* ---------- login redesign (2026-12-08) ---------- */
 
-/* Matches the sample Ann sent (the real Walmart Toggle Driver
+/* Matches the sample Ann sent (the real  Toggle Driver
    sign-in): white page, narrow centred column, the blue toggle mark
    on top, bold centred heading, one tall dark-bordered input, small
    legal lines with underlined links, and a full-width royal-blue
@@ -1910,7 +1910,7 @@ body {
 .ledger dd { margin: 0; font-weight: 700; color: var(--blue-dark); white-space: nowrap; }
 
 /* Payout step tracker (merged into Earnings 2026-12-05) — like the
-   Walmart Toggle app's order-status bar: a horizontal line with a
+    Toggle app's order-status bar: a horizontal line with a
    dot per stage. Completed stages are filled blue, the current
    stage is a blue ring, upcoming stages are grey, and the stage
    name sits under each dot. The first and last dots sit at the
@@ -2142,7 +2142,7 @@ body {
 /* ---------- auto-update banner (2026-12-12) ---------- */
 
 /* Slim navy bar pinned to the bottom when a newer deploy exists
-   than the code this tab is running. Bogle inherits from body;
+   than the code this tab is running. Nunito Sans inherits from body;
    Refresh is the royal-blue pill. Sits above portal bottom nav. */
 .update-banner {
   position: fixed;

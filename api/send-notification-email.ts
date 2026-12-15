@@ -14,9 +14,8 @@
 //   RESEND_API_KEY (required — add it in Vercel from the Resend
 //     dashboard; a sending-only key is enough, it only calls
 //     POST /emails),
-//   RESEND_FROM_EMAIL (optional — defaults to
-//     notifications@toggledriver.delivery, the domain being verified
-//     in Resend),
+//   RESEND_FROM_EMAIL (required — an address on your own verified
+//     sending domain in Resend; no default is shipped),
 //   RESEND_FROM_NAME (optional, defaults to "Toggle Driver").
 // The Supabase URL / anon key come from the Vercel env vars already
 // set for the site (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).
@@ -64,7 +63,7 @@ function readEnv(name: string): string | undefined {
 const MAX_RECIPIENTS = 50
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const RESEND_SEND_URL = 'https://api.resend.com/emails'
-const DEFAULT_FROM_EMAIL = 'notifications@toggledriver.delivery'
+const DEFAULT_FROM_EMAIL = '' // env-only: set RESEND_FROM_EMAIL to an address on your verified sending domain
 
 interface Recipient {
   email: string
@@ -279,7 +278,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const fromEmail = readEnv('RESEND_FROM_EMAIL') ?? DEFAULT_FROM_EMAIL
   const fromName = readEnv('RESEND_FROM_NAME') ?? 'Toggle Driver'
   const from = `${fromName} <${fromEmail}>`
-  if (!apiKey) {
+  if (!apiKey || !fromEmail) {
     return res.status(503).json({ error: 'not_configured' })
   }
 

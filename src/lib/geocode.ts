@@ -67,7 +67,7 @@ export function geocodeAddress(address: string): Promise<LatLng | null> {
       let result = await fetchOne(address)
       if (!result) {
         // Admin-typed pickup addresses usually start with the store
-        // name and number ("Walmart RIVERSIDE #1234, 100 Riverside
+        // name and number (" RIVERSIDE #1234, 100 Riverside
         // Road, ..."), which Nominatim cannot place as a whole. Try
         // again with just the street part after the first comma —
         // still spaced ≥ 1,100 ms from the previous request, so the

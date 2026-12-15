@@ -13,7 +13,7 @@
 -- GoTrue-created user and the Dec-2 SQL test accounts store '' or a real
 -- token there. Proven live: a GoTrue-created test user signed in fine,
 -- a Dec-2 SQL test account signed in fine after a password reset, while
--- the RPC test user and Ann's real driver (florachidera13) both 500'd —
+-- the RPC test user and Ann's real driver (a real driver) both 500'd —
 -- with the password hash itself verifying correctly. Phone, identities
 -- row, metadata and is_super_admin were all ruled out one by one.
 --
@@ -24,9 +24,9 @@
 -- surface as the generic form error — now the admin gets a plain message.
 --
 -- APPLIED LIVE: 2026-12-09 (verified: NULL counts 2,2,2,2 -> 0,0,0,0;
--- sign-in via GoTrue now SUCCEEDS for florachidera13 and the signintest
+-- sign-in via GoTrue now SUCCEEDS for a real driver and the signintest
 -- test user; password recovery accepted (HTTP 200) and the reset email
--- arrived; redirect_to https://toggledriver.delivery/reset-password
+-- arrived; redirect_to <your-site>/reset-password
 -- accepted by GoTrue. Test users deleted afterwards.)
 
 begin;
@@ -185,7 +185,7 @@ $$;
 
 -- Backfill the rows the old RPC created with NULL tokens (verified live
 -- 2026-12-09: exactly two rows — the admin-created driver
--- florachidera13 and the signintest test user — had NULLs in all four
+-- a real driver and the signintest test user — had NULLs in all four
 -- columns; every other user already stores '' or a real token). '' is
 -- GoTrue's own "no token" value, so this only repairs the lookup, it
 -- never invents or clears a live token.

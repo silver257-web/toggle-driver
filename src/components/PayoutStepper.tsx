@@ -1,5 +1,5 @@
 // PayoutStepper — the payout's progress as a horizontal step
-// tracker, like the Walmart Toggle app's order-status bar: a line
+// tracker, like the  Toggle app's order-status bar: a line
 // with a dot per stage, completed stages filled blue, the current
 // stage a blue ring, upcoming stages grey, the stage name under
 // each dot.

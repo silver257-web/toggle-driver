@@ -51,7 +51,7 @@ const TOGGLE_SVG =
   '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.5 V9"/><path d="M12 15 V20.5"/><path d="M4.2 7.5 L9 10.2"/><path d="M15 13.8 L19.8 16.5"/><path d="M4.2 16.5 L9 13.8"/><path d="M15 10.2 L19.8 7.5"/><circle cx="12" cy="12" r="2.1" fill="#fff" stroke="none"/></svg>'
 
 /** Store pin (real app, Your Zone screenshot): an orange ring with
- *  a blue toggle centre — the Walmart store mark. One self-contained
+ *  a blue toggle centre — the  store mark. One self-contained
  *  SVG; the stylesheet only sizes it and drops the shadow. */
 const STORE_SVG =
   '<svg width="34" height="34" viewBox="0 0 34 34">' +

@@ -6,13 +6,13 @@
  * Desktop keeps the existing portal chrome (sidebar/topbar); the
  * phone layout matches the screenshots. */
 
-/* ---------- Type: Bogle (real app font) + Nunito Sans fallback ----------
+/* ---------- Type: Nunito Sans (real app font) + Nunito Sans fallback ----------
  * Fidelity pass 2026-12-09: the real Toggle Driver app sets its UI
- * in Walmart's Bogle family. Ann 2026-12-09: the WHOLE site uses
+ * in  Nunito Sans family. Ann 2026-12-09: the WHOLE site uses
  * it now — the stack lives on body in index.css (marketing,
  * admin, auth and driver portal alike), so there is no
  * portal-only font rule here any more.
- * Bogle 400/700/900 come from CDNFonts (see index.html); Nunito
+ * Nunito Sans 400/700/900 come from CDNFonts (see index.html); Nunito
  * Sans is the closest freely-licensed match and the fallback when
  * the CDN is unreachable. Buttons and inputs inherit it via
  * index.css (button, input { font-family: inherit }). */
