@@ -25,7 +25,15 @@ transfers. Built for Stellar Hacks: Full Orbit.
 3. Approve payout (→ processing) → Pay with Stellar → sign → Horizon
    submit → status `paid_out`, tx hash + explorer link on ledger.
 
-Evidence: _add testnet tx hash + explorer link here after first run._
+Evidence (2026-12-15 testnet demo payout, 25 XLM, memo
+"Toggle Driver payout demo", reproducible via
+`node scripts/stellar-testnet-demo.mjs`):
+- Tx hash: `65ce1ec598ff98dab2002246ca4bc5202b387ea7bbd78228a3bacce3718ea3a3`
+- Explorer: https://stellar.expert/explorer/testnet/tx/65ce1ec598ff98dab2002246ca4bc5202b387ea7bbd78228a3bacce3718ea3a3
+- From (admin): `GDZ6GJZXEAMRVSBO3BOWWAQB5OQKWSGC6FQVVUFLAMVVLFTYA7CGY2DT`
+- To (driver): `GBP6H6OVDGGQDRQC35Z7YODX3O32557QH5M2HJQWTTI6MR7N627XBLFA`
+- Ledger: 6265816. Throwaway Friendbot-funded accounts; no secret
+  keys stored or committed.
 Contract IDs: none — native Stellar payments (no Soroban contract
 needed for payouts); tx hashes are the on-chain evidence.
 
